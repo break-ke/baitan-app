@@ -1,0 +1,67 @@
+/* 商品管理 - 毛玻璃版 */
+.page { padding:20rpx 18rpx; padding-bottom:200rpx; }
+
+/* 搜索条 - 毛玻璃 */
+.gs-bar {
+  display:flex; align-items:center; gap:14rpx; margin-bottom:20rpx;
+}
+.gs-search {
+  flex:1; display:flex; align-items:center; gap:10rpx;
+  background:rgba(255,255,255,0.55);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:44rpx; padding:14rpx 22rpx;
+  box-shadow:0 4rpx 16rpx rgba(0,0,0,0.03);
+  border:1px solid rgba(255,255,255,0.3);
+}
+.gs-search text { font-size:26rpx; }
+.gs-search input { flex:1; font-size:26rpx; height:46rpx; }
+.gs-add {
+  width:72rpx; height:72rpx; border-radius:50%;
+  background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff;
+  display:flex; align-items:center; justify-content:center;
+  font-size:44rpx; font-weight:300; flex-shrink:0;
+  box-shadow:0 4rpx 16rpx rgba(99,102,241,0.25);
+  border:1px solid rgba(255,255,255,0.3);
+}
+.gs-add:active { transform:scale(0.9); }
+
+/* 分类 - 用全局.clay-tab */
+.gs-cate { display:flex; white-space:nowrap; margin-bottom:20rpx; padding:4rpx 0; overflow-x:scroll; }
+
+/* 商品卡片 - 毛玻璃 */
+.gs-card {
+  display:flex; justify-content:space-between; align-items:center;
+  background:rgba(255,255,255,0.55);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:22rpx; padding:22rpx 20rpx;
+  margin-bottom:12rpx;
+  box-shadow:0 6rpx 24rpx rgba(0,0,0,0.03);
+  border:1px solid rgba(255,255,255,0.3);
+}
+.gs-card:active { transform:scale(0.97); background:rgba(99,102,241,0.04); }
+
+.gs-left { display:flex; align-items:center; gap:14rpx; flex:1; }
+.gs-ico {
+  width:68rpx; height:68rpx; border-radius:18rpx;
+  display:flex; align-items:center; justify-content:center;
+  font-size:32rpx; flex-shrink:0;
+  background:rgba(255,255,255,0.5);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,0.4);
+}
+.gs-ico.orange { background:rgba(249,115,22,0.1); }
+.gs-ico.cyan { background:rgba(6,182,212,0.1); }
+.gs-ico.pink { background:rgba(236,72,153,0.1); }
+
+.gs-info { flex:1; }
+.gs-name { font-size:30rpx; font-weight:600; display:block; color:#2d2d2d; margin-bottom:6rpx; }
+.gs-meta { display:flex; align-items:center; gap:10rpx; }
+.gs-stock { font-size:22rpx; color:#9ca3af; }
+.gs-stock.warn { color:#ef4444; font-weight:600; }
+
+.gs-right { text-align:right; flex-shrink:0; margin-left:14rpx; }
+.gs-price { font-size:32rpx; font-weight:700; color:#6366f1; display:block; }
+.gs-cost { font-size:22rpx; color:#9ca3af; display:block; margin-top:2rpx; }

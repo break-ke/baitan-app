@@ -1,0 +1,63 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/goods/goods",
+    "pages/order/order",
+    "pages/checkout/checkout",
+    "pages/stall/stall",
+    "pages/profit/profit",
+    "pages/purchases/purchases",
+    "pages/customer/customer",
+    "pages/location/location",
+    "pages/menu/menu"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#6366f1",
+    "navigationBarTitleText": "摆摊助手",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#6366f1",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "images/tab-home.png",
+        "selectedIconPath": "images/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/order/order",
+        "text": "收银",
+        "iconPath": "images/tab-order.png",
+        "selectedIconPath": "images/tab-order-active.png"
+      },
+      {
+        "pagePath": "pages/goods/goods",
+        "text": "商品",
+        "iconPath": "images/tab-goods.png",
+        "selectedIconPath": "images/tab-goods-active.png"
+      },
+      {
+        "pagePath": "pages/stall/stall",
+        "text": "出摊",
+        "iconPath": "images/tab-stall.png",
+        "selectedIconPath": "images/tab-stall-active.png"
+      },
+      {
+        "pagePath": "pages/profit/profit",
+        "text": "统计",
+        "iconPath": "images/tab-profit.png",
+        "selectedIconPath": "images/tab-profit-active.png"
+      }
+    ]
+  },
+  "usingComponents": {},
+  "style": "v2",
+  "lazyCodeLoading": "requiredComponents",
+  "sitemapLocation": "sitemap.json"
+}

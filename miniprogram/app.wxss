@@ -1,0 +1,19 @@
+/* app.wxss - 毛玻璃全局样式 */
+@import "./colorui/cu-style.wxss";
+
+/* 主题色（兼容旧类名） */
+.theme-bg { background: linear-gradient(135deg, #6366f1, #818cf8); }
+.theme-text { color: #6366f1; }
+
+/* 页面基础 - 由cu-style.wxss的.page背景渐变覆盖 */
+.page { }
+
+/* 预留的兼容样式 */
+.stat-icon-wrap {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

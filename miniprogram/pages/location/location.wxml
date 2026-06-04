@@ -1,0 +1,70 @@
+<view class="page safe-bottom">
+  <view class="flex-between" style="margin-bottom:20rpx;">
+    <text style="font-size:30rpx;font-weight:700;">摊位位置管理</text>
+    <button class="clay-btn primary sm" bindtap="showAdd">+ 添加位置</button>
+  </view>
+  <!-- 统计 -->
+  <view class="clay-card flex-between" style="padding:20rpx;">
+    <text style="font-size:26rpx;color:#6b7280;">已记录 <text style="color:#d97706;font-weight:700;">{{list.length}}</text> 个位置</text>
+    <text style="font-size:26rpx;color:#6b7280;">最佳: <text style="color:#d97706;font-weight:700;">{{bestLocation || '暂无'}}</text></text>
+  </view>
+  <!-- 列表 -->
+  <view wx:if="{{sortedList.length == 0}}" class="clay-empty" style="padding:80rpx 0;">还没有记录位置</view>
+  <view wx:for="{{sortedList}}" wx:key="_id" class="clay-card" style="padding:22rpx 20rpx;margin-bottom:12rpx;" bindtap="editLocation" data-item="{{item}}">
+    <view class="flex-between">
+      <view style="flex:1;">
+        <text style="font-size:28rpx;font-weight:600;display:block;">{{item.name}}</text>
+        <text style="font-size:22rpx;color:#9ca3af;display:block;margin-top:2rpx;">{{item.address || '未详细地址'}}</text>
+      </view>
+      <view style="text-align:right;">
+        <view class="flex" style="justify-content:flex-end;">
+          <text wx:for="{{[1,2,3,4,5]}}" wx:key="index" style="font-size:24rpx;{{item.rating >= index+1 ? 'color:#f59e0b;' : 'color:#ddd;'}}">★</text>
+        </view>
+        <text style="font-size:22rpx;color:#9ca3af;display:block;">摆过{{item.visitCount || 0}}次</text>
+      </view>
+    </view>
+    <!-- 优劣标签 -->
+    <view class="flex" style="gap:8rpx;margin-top:8rpx;flex-wrap:wrap;">
+      <text wx:if="{{item.pros}}" style="display:inline-block;border-radius:8rpx;padding:4rpx 14rpx;font-size:22rpx;background:#d1fae5;color:#059669;">👍 {{item.pros}}</text>
+      <text wx:if="{{item.cons}}" style="display:inline-block;border-radius:8rpx;padding:4rpx 14rpx;font-size:22rpx;background:#fee2e2;color:#ef4444;">👎 {{item.cons}}</text>
+    </view>
+    <text wx:if="{{item.notes}}" style="font-size:22rpx;color:#9ca3af;display:block;margin-top:6rpx;padding-left:0;">备注: {{item.notes}}</text>
+  </view>
+  <!-- 弹窗 -->
+  <view wx:if="{{showModal}}" class="clay-overlay" bindtap="closeModal">
+    <view class="clay-modal" catchtap="preventClose">
+      <view class="clay-modal-handle"></view>
+      <text class="clay-modal-title">{{isEdit ? '✏️ 编辑位置' : '➕ 添加位置'}}</text>
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">位置名称</text>
+        <input class="clay-input" placeholder="如：夜市东门" value="{{form.name}}" bindinput="onField" data-field="name" />
+      </view>
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">详细地址</text>
+        <input class="clay-input" placeholder="如：XX路与XX街交叉口" value="{{form.address}}" bindinput="onField" data-field="address" />
+      </view>
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">人流量评分</text>
+        <view class="flex" style="gap:8rpx;margin-top:6rpx;">
+          <text wx:for="{{[1,2,3,4,5]}}" wx:key="index" style="font-size:40rpx;{{form.rating >= item ? 'color:#f59e0b;text-shadow:0 2rpx 8rpx rgba(245,158,11,0.3);' : 'color:#e5e7eb;'}}" bindtap="setRating" data-rating="{{item}}">★</text>
+        </view>
+      </view>
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">优点</text>
+        <input class="clay-input" placeholder="如：人流量大、有路灯" value="{{form.pros}}" bindinput="onField" data-field="pros" />
+      </view>
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">缺点</text>
+        <input class="clay-input" placeholder="如：经常查岗、没厕所" value="{{form.cons}}" bindinput="onField" data-field="cons" />
+      </view>
+      <view style="margin-bottom:28rpx;">
+        <text class="form-lb">备注</text>
+        <input class="clay-input" placeholder="其他信息" value="{{form.notes}}" bindinput="onField" data-field="notes" />
+      </view>
+      <view class="flex" style="gap:16rpx;">
+        <button wx:if="{{isEdit}}" class="clay-btn red sm" style="width:30%;" bindtap="deleteLocation">🗑 删除</button>
+        <button class="clay-btn primary block" style="width:{{isEdit ? '65%' : '100%'}};" bindtap="save">{{isEdit ? '✓ 保存' : '✓ 添加'}}</button>
+      </view>
+    </view>
+  </view>
+</view>

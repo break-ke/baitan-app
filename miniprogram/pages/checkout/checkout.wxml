@@ -1,0 +1,34 @@
+<view class="page safe-bottom">
+  <!-- 微信收款码 -->
+  <view class="clay-card" style="text-align:center;">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:16rpx;">微信收款</text>
+    <image class="qr-img" src="{{wxQrCode}}" mode="widthFix" />
+    <text style="font-size:22rpx;color:#9ca3af;display:block;margin-bottom:12rpx;">点击下方按钮替换为你的微信收款码图片</text>
+    <button class="clay-btn sm" bindtap="replaceQR" data-type="wx">替换图片</button>
+  </view>
+  <!-- 支付宝收款码 -->
+  <view class="clay-card" style="text-align:center;">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:16rpx;">支付宝收款</text>
+    <image class="qr-img" src="{{aliQrCode}}" mode="widthFix" />
+    <text style="font-size:22rpx;color:#9ca3af;display:block;margin-bottom:12rpx;">点击下方按钮替换为你的支付宝收款码图片</text>
+    <button class="clay-btn sm" bindtap="replaceQR" data-type="ali">替换图片</button>
+  </view>
+  <!-- 金额输入 -->
+  <view class="clay-card">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:16rpx;">提示金额</text>
+    <view class="flex" style="align-items:center;border:3rpx solid #e8e4df;border-radius:18rpx;padding:16rpx 20rpx;">
+      <text style="font-size:36rpx;font-weight:700;color:#d97706;margin-right:12rpx;">¥</text>
+      <input style="flex:1;font-size:36rpx;height:50rpx;" type="digit" placeholder="输入金额" value="{{amount}}" bindinput="onAmountInput" />
+    </view>
+    <view wx:if="{{amount}}" style="text-align:center;font-size:80rpx;font-weight:800;color:#d97706;padding:30rpx 0;">¥{{amount}}</view>
+    <!-- 快速金额 -->
+    <view class="flex" style="flex-wrap:wrap;gap:12rpx;margin-top:16rpx;">
+      <view wx:for="{{quickAmounts}}" wx:key="index" class="qa-btn" bindtap="setQuickAmount" data-amount="{{item}}">{{item}}</view>
+    </view>
+    <view class="flex-between" style="margin-top:20rpx;">
+      <text style="font-size:28rpx;color:#333;">语音播报</text>
+      <switch checked="{{voiceEnabled}}" color="#d97706" bindchange="toggleVoice" />
+    </view>
+    <button class="clay-btn primary block" style="margin-top:20rpx;" bindtap="markReceived">✓ 已收款到账</button>
+  </view>
+</view>

@@ -1,0 +1,98 @@
+/* 收银页 - 毛玻璃版 */
+.page { padding:16rpx 16rpx; padding-bottom:360rpx; }
+
+/* 日历卡片 - 毛玻璃 */
+.cal-card {
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius:24rpx; padding:20rpx 18rpx 16rpx; margin-bottom:12rpx;
+  box-shadow:0 8rpx 32rpx rgba(0,0,0,0.04);
+  border:1px solid rgba(255,255,255,0.3);
+  position:relative; overflow:hidden;
+}
+.cal-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4rpx; background:linear-gradient(90deg,#6366f1,#818cf8,#a5b4fc); }
+.cal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:12rpx; padding:0 4rpx; }
+.cal-nav { font-size:28rpx; color:#9ca3af; padding:10rpx 20rpx; border-radius:10rpx; font-weight:600; }
+.cal-nav:active { background:rgba(99,102,241,0.08); color:#6366f1; }
+.cal-week { display:flex; margin-bottom:2rpx; }
+.cal-wd { flex:1; text-align:center; font-size:24rpx; color:#9ca3af; padding:6rpx 0; font-weight:500; }
+.cal-grid { display:flex; flex-wrap:wrap; }
+.cal-cell { width:14.28%; text-align:center; padding:10rpx 0; position:relative; border-radius:14rpx; transition:all 0.15s ease; }
+.cal-cell.empty { visibility:hidden; }
+.cal-cell.istoday .cal-num { color:#6366f1; font-weight:800; }
+.cal-cell.isselected { background:linear-gradient(135deg,#6366f1,#818cf8); box-shadow:0 4rpx 12rpx rgba(99,102,241,0.2); }
+.cal-cell.isselected .cal-num { color:#fff; font-weight:800; }
+.cal-cell:active:not(.empty) { background:rgba(99,102,241,0.06); transform:scale(0.9); }
+.cal-num { font-size:28rpx; color:#2d2d2d; font-weight:500; display:block; line-height:1.4; }
+.cal-dot { width:8rpx; height:8rpx; border-radius:50%; background:linear-gradient(135deg,#6366f1,#818cf8); margin:2rpx auto 0; display:block; }
+.cal-cell.isselected .cal-dot { background:#fff; }
+.cal-stat { border-top:1px solid rgba(0,0,0,0.04); margin-top:10rpx; padding:14rpx 8rpx 4rpx; display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.4); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-radius:14rpx; }
+.cal-stat-date { font-size:28rpx; font-weight:700; color:#2d2d2d; }
+.cal-stat-badge { font-size:22rpx; background:rgba(99,102,241,0.08); color:#6366f1; border-radius:30rpx; padding:4rpx 16rpx; font-weight:600; }
+.cal-stat-row { display:flex; gap:24rpx; }
+.cal-stat-item { text-align:center; }
+.cal-stat-num { font-size:32rpx; font-weight:800; display:block; }
+.cal-stat-num.orange { color:#6366f1; }
+.cal-stat-num.green { color:#10b981; }
+.cal-stat-num.red { color:#ef4444; }
+.cal-stat-label { font-size:22rpx; color:#9ca3af; display:block; margin-top:2rpx; }
+
+/* 分类胶囊 - 毛玻璃 (用全局.clay-tab) */
+.cate-scroll { display:flex; white-space:nowrap; margin-bottom:16rpx; padding:4rpx 0; overflow-x:scroll; }
+
+/* 红色角标 */
+.gcard-badge { position:absolute; top:-6rpx; right:-6rpx; min-width:34rpx; height:34rpx; border-radius:20rpx; background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; font-size:20rpx; font-weight:700; display:flex; align-items:center; justify-content:center; padding:0 10rpx; box-shadow:0 3rpx 10rpx rgba(239,68,68,0.3); z-index:2; }
+
+/* 空状态 */
+.clay-empty { text-align:center; padding:120rpx 0; color:#aaa; font-size:28rpx; }
+
+/* 商品网格 - 毛玻璃卡片 */
+.goods-grid { display:flex; flex-wrap:wrap; gap:14rpx; }
+.gcard {
+  width:31%;
+  background:rgba(255,255,255,0.55);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-radius:20rpx; padding:24rpx 10rpx 18rpx; text-align:center; position:relative;
+  box-shadow:0 8rpx 24rpx rgba(0,0,0,0.04);
+  border:1px solid rgba(255,255,255,0.3);
+  box-sizing:border-box; transition:all 0.15s ease;
+}
+.gcard:active { transform:scale(0.93); background:rgba(99,102,241,0.06); }
+.gcard-name { font-size:26rpx; font-weight:600; display:block; margin-bottom:6rpx; color:#2d2d2d; }
+.gcard-price { font-size:30rpx; font-weight:700; color:#6366f1; display:block; }
+.gcard-stock { font-size:20rpx; color:#9ca3af; display:block; margin-top:4rpx; }
+.gcard-stock.low { color:#ef4444; font-weight:600; }
+
+/* 购物车底栏 - 毛玻璃 */
+.cart-bar {
+  position:fixed; bottom:100rpx; left:0; right:0;
+  background:rgba(255,255,255,0.8);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-radius:28rpx 28rpx 0 0;
+  box-shadow:0 -8rpx 32rpx rgba(0,0,0,0.06);
+  padding:16rpx 20rpx 20rpx; max-height:460rpx; overflow-y:auto;
+  z-index:50;
+  border-top:1px solid rgba(255,255,255,0.4);
+}
+.cart-items { margin-bottom:8rpx; max-height:260rpx; overflow-y:auto; }
+.cart-row { display:flex; justify-content:space-between; align-items:center; padding:14rpx 0; border-bottom:1px solid rgba(0,0,0,0.04); }
+.cr-name { font-size:26rpx; font-weight:600; color:#2d2d2d; flex:1; }
+.cr-controls { display:flex; align-items:center; gap:8rpx; }
+.cr-btn { width:48rpx; height:48rpx; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:26rpx; font-weight:700; border:1px solid rgba(0,0,0,0.08); background:rgba(255,255,255,0.5); backdrop-filter:blur(8px); color:#374151; transition:all 0.15s ease; }
+.cr-btn:active { transform:scale(0.88); }
+.cr-btn.plus { background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; border-color:transparent; box-shadow:0 2rpx 8rpx rgba(99,102,241,0.2); }
+.cr-btn.minus { background:rgba(255,255,255,0.4); }
+.cr-num { font-size:28rpx; font-weight:700; min-width:36rpx; text-align:center; color:#2d2d2d; }
+.cr-total { font-size:26rpx; font-weight:700; color:#6366f1; min-width:90rpx; text-align:right; margin-left:12rpx; }
+.cart-foot { border-top:1px solid rgba(0,0,0,0.04); padding-top:14rpx; }
+.cf-pay { display:flex; gap:12rpx; margin-bottom:12rpx; }
+.cf-chip { padding:12rpx 24rpx; border-radius:44rpx; font-size:24rpx; background:rgba(255,255,255,0.4); backdrop-filter:blur(8px); color:#6b7280; font-weight:500; border:1px solid rgba(255,255,255,0.2); }
+.cf-chip.on { background:rgba(99,102,241,0.1); color:#6366f1; font-weight:700; border-color:rgba(99,102,241,0.3); }
+.cf-sum { display:flex; align-items:center; }
+.cf-label { font-size:26rpx; color:#6b7280; }
+.cf-amount { font-size:44rpx; font-weight:800; color:#6366f1; flex:1; text-align:right; margin:0 20rpx; }
+.cf-btn { background:linear-gradient(135deg,#6366f1,#818cf8); color:#fff; border-radius:44rpx; padding:18rpx 44rpx; font-size:30rpx; font-weight:700; box-shadow:0 4rpx 16rpx rgba(99,102,241,0.25); line-height:1.2; border:none; }
+.cf-btn.clear { background:rgba(0,0,0,0.03); backdrop-filter:blur(8px); color:#6b7280; box-shadow:none; margin-right:12rpx; padding:18rpx 28rpx; font-weight:500; border:1px solid rgba(255,255,255,0.2); }

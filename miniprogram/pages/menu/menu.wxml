@@ -1,0 +1,50 @@
+<view class="page menu-page">
+  <!-- 顶部招牌 -->
+  <view class="menu-header">
+    <view class="menu-header-icon">🛵</view>
+    <text class="menu-header-title">{{stallName || '今日菜单'}}</text>
+    <text class="menu-header-sub">摊位上的小吃，都在这里啦</text>
+  </view>
+
+  <!-- 摊位信息条 -->
+  <view wx:if="{{location || hours}}" class="menu-info-bar">
+    <text wx:if="{{location}}">📍 {{location}}</text>
+    <text wx:if="{{hours}}">🕐 {{hours}}</text>
+  </view>
+
+  <!-- 加载 / 空状态 -->
+  <view wx:if="{{loading}}" class="clay-empty">加载中...</view>
+  <view wx:elif="{{categorizedGoods.length == 0}}" class="clay-empty">还没有商品，等摊主上架吧 😊</view>
+
+  <!-- 分类商品 -->
+  <block wx:for="{{categorizedGoods}}" wx:key="name">
+    <view class="menu-section">
+      <view class="menu-section-title">
+        <view class="menu-section-bar {{item.color}}"></view>
+        <text class="menu-section-icon">{{item.icon}}</text>
+        <text class="menu-section-name">{{item.name}}</text>
+        <text class="menu-section-count">{{item.list.length}}种</text>
+      </view>
+
+      <view class="menu-items">
+        <view wx:for="{{item.list}}" wx:key="_id" class="menu-item">
+          <view class="menu-item-icon {{item.category=='小吃'?'orange':item.category=='饮品'?'cyan':'pink'}}">
+            {{item.category=='小吃'?'🍢':item.category=='饮品'?'🥤':'📌'}}
+          </view>
+          <view class="menu-item-info">
+            <text class="menu-item-name">{{item.name}}</text>
+            <text wx:if="{{item.stock <= 0}}" class="menu-item-soldout">已售罄</text>
+          </view>
+          <text class="menu-item-price">¥{{item.price}}</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 底部信息 -->
+  <view class="menu-footer">
+    <text class="menu-footer-text">摆摊助手 · 扫码查看实时菜单</text>
+  </view>
+
+  <!-- 右上角分享按钮（用微信原生导航栏） -->
+</view>

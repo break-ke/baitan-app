@@ -1,0 +1,11 @@
+/* 收款码 - 毛玻璃版 */
+.qr-img { width:400rpx; height:400rpx; margin:16rpx auto; display:block; border:1px solid rgba(255,255,255,0.3); border-radius:18rpx; background:rgba(255,255,255,0.4); }
+.qa-btn {
+  background:rgba(99,102,241,0.1); color:#6366f1; border-radius:14rpx;
+  padding:14rpx 32rpx; font-size:26rpx; font-weight:600;
+  box-shadow:0 2rpx 8rpx rgba(99,102,241,0.08);
+  border:1px solid rgba(99,102,241,0.2);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+}
+.qa-btn:active { transform:scale(0.94); background:rgba(99,102,241,0.15); }

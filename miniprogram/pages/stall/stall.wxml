@@ -1,0 +1,68 @@
+<view class="page tabbar-page safe-bottom">
+  <!-- 开始 / 出摊中 -->
+  <view wx:if="{{!activeStall}}" class="clay-card flex-center" style="padding:60rpx 0;flex-direction:column;gap:12rpx;background:linear-gradient(135deg,#fef3c7,#fde68a);" bindtap="startStall">
+    <text style="font-size:72rpx;">🚚</text>
+    <text style="font-size:34rpx;font-weight:700;">点击开始出摊</text>
+    <text style="font-size:24rpx;color:rgba(0,0,0,0.5);">记录你的每一次出摊</text>
+  </view>
+
+  <view wx:if="{{activeStall}}" class="clay-card green" style="padding:24rpx 24rpx 20rpx;overflow:visible;">
+    <view style="display:flex;justify-content:space-between;align-items:center;">
+      <text style="font-size:30rpx;font-weight:700;color:#1a1a1a;">📍 正在出摊</text>
+      <button class="clay-btn red sm" bindtap="endStall" style="width:auto;padding:8rpx 24rpx;margin:0;font-size:24rpx;line-height:1.2;min-height:0;">结束</button>
+    </view>
+    <!-- 计时器 -->
+    <view style="text-align:center;margin-top:20rpx;">
+      <text style="font-size:80rpx;font-weight:800;font-family:monospace;letter-spacing:10rpx;color:#1a1a1a;display:inline-block;">{{duration}}</text>
+    </view>
+    <view class="flex-between" style="width:70%;margin:12rpx auto 0;">
+      <view style="text-align:center;flex:1;">
+        <text style="font-size:32rpx;font-weight:800;color:#d97706;display:block;">¥{{todayRevenue}}</text>
+        <text style="font-size:22rpx;color:#6b7280;display:block;">今日收入</text>
+      </view>
+      <view style="width:2rpx;height:28rpx;background:#e0dcd6;"></view>
+      <view style="text-align:center;flex:1;">
+        <text style="font-size:32rpx;font-weight:800;color:#d97706;display:block;">{{todayOrders}}</text>
+        <text style="font-size:22rpx;color:#6b7280;display:block;">今日订单</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 摆摊信息 -->
+  <view class="clay-card" style="margin-top:16rpx;">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:20rpx;">📍 摆摊信息</text>
+    <view style="margin-bottom:24rpx;">
+      <text class="form-lb">位置名称</text>
+      <input class="clay-input" placeholder="如：夜市东门、步行街口" value="{{formData.location}}" bindinput="onFieldChange" data-field="location" style="width:100%;" />
+    </view>
+    <view style="margin-bottom:20rpx;">
+      <text class="form-lb">人流量评分</text>
+      <view class="flex gap-sm" style="margin-top:6rpx;">
+        <text wx:for="{{[1,2,3,4,5]}}" wx:key="index" style="font-size:44rpx;{{formData.rating>=item?'color:#f59e0b;text-shadow:0 2rpx 8rpx rgba(245,158,11,0.3);':'color:#e5e7eb;'}}" bindtap="setRating" data-rating="{{item}}">★</text>
+      </view>
+    </view>
+    <view class="flex gap" style="margin-bottom:20rpx;">
+      <view wx:for="{{weathers}}" wx:key="index" class="clay-tag {{formData.weather==item?'active':''}}" style="{{formData.weather==item?'background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;':''}}" bindtap="setWeather" data-w="{{item}}">{{item}}</view>
+    </view>
+    <view>
+      <text class="form-lb">备注</text>
+      <input class="clay-input" placeholder="查岗情况、周边信息等" value="{{formData.note}}" bindinput="onFieldChange" data-field="note" />
+    </view>
+  </view>
+
+  <!-- 出摊记录 -->
+  <view class="clay-card" style="padding-bottom:8rpx;">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:16rpx;">出摊记录</text>
+    <view wx:if="{{stallList.length == 0}}" class="clay-empty" style="padding:40rpx 0;">还没有出摊记录</view>
+    <view wx:for="{{stallList}}" wx:key="_id" class="order-row">
+      <view class="or-left">
+        <text style="font-size:28rpx;font-weight:500;display:block;">{{item.location || '未记录位置'}}</text>
+        <text style="font-size:22rpx;color:#9ca3af;">{{item.date}} {{item.startTime}}</text>
+      </view>
+      <view class="or-right">
+        <text wx:if="{{item.rating}}" style="color:#f59e0b;font-size:24rpx;">{{starRating(item.rating)}}</text>
+        <text style="font-size:22rpx;color:#9ca3af;display:block;">{{item.duration}}</text>
+      </view>
+    </view>
+  </view>
+</view>

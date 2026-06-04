@@ -1,0 +1,8 @@
+{
+  "name": "baitan-app",
+  "version": "1.0.0",
+  "description": "摆摊助手 微信小程序",
+  "dependencies": {
+    "@babel/runtime": "^7.26.0"
+  }
+}

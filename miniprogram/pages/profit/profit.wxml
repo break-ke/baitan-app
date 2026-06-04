@@ -1,0 +1,68 @@
+<view class="page tabbar-page safe-bottom">
+  <!-- 时间段切换 -->
+  <view class="flex gap" style="margin-bottom:20rpx;">
+    <text wx:for="{{['📅 今日','📊 本周','📈 本月']}}" wx:key="index"
+      class="clay-tab {{timeRange==index?'active':''}}"
+      bindtap="switchTime" data-idx="{{index}}">{{item}}</text>
+  </view>
+
+  <!-- 概览卡片 -->
+  <view class="clay-card" style="padding:24rpx 20rpx;">
+    <view class="flex-between" style="margin-bottom:4rpx;">
+      <view style="text-align:center;flex:1;">
+        <text class="clay-num">¥{{totalRevenue}}</text>
+        <text class="stat-label" style="font-size:22rpx;">总收入</text>
+      </view>
+      <view style="width:2rpx;height:36rpx;background:#e8e4df;"></view>
+      <view style="text-align:center;flex:1;">
+        <text class="clay-num">{{totalOrders}}</text>
+        <text class="stat-label" style="font-size:22rpx;">总订单</text>
+      </view>
+      <view style="width:2rpx;height:36rpx;background:#e8e4df;"></view>
+      <view style="text-align:center;flex:1;">
+        <text class="clay-num">¥{{avgOrder}}</text>
+        <text class="stat-label" style="font-size:22rpx;">客单价</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 利润概算 -->
+  <view class="clay-card" style="padding:20rpx;">
+    <view class="flex-between">
+      <text style="font-size:26rpx;color:#6b7280;">毛收入 <text class="theme-text" style="font-weight:700;">¥{{totalRevenue}}</text></text>
+      <text style="font-size:26rpx;color:#6b7280;">成本 <text style="color:#ef4444;font-weight:700;">¥{{totalCost}}</text></text>
+      <text style="font-size:26rpx;color:#6b7280;">净利 <text style="color:#059669;font-weight:700;">¥{{netProfit}}</text></text>
+    </view>
+  </view>
+
+  <!-- 柱状图 -->
+  <view class="clay-card">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:24rpx;">📊 时段分布</text>
+
+    <view wx:for="{{chartData}}" wx:key="index" style="margin-bottom:24rpx;">
+      <view class="flex-between" style="margin-bottom:8rpx;">
+        <text style="font-size:26rpx;font-weight:600;">{{item.label}}</text>
+        <text style="font-size:26rpx;font-weight:700;color:#d97706;">¥{{item.amount}}</text>
+      </view>
+      <view style="display:flex;align-items:center;gap:12rpx;">
+        <text style="font-size:22rpx;color:#9ca3af;min-width:80rpx;">{{item.time}}</text>
+        <view style="flex:1;height:36rpx;background:#f0ebe6;border-radius:18rpx;overflow:hidden;">
+          <view style="height:100%;width:{{item.percent}}%;border-radius:18rpx;background:{{item.color}};"></view>
+        </view>
+        <text style="font-size:22rpx;color:#6b7280;min-width:44rpx;text-align:right;">{{item.percent}}%</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 商品排行 TOP5 -->
+  <view wx:if="{{topGoods.length > 0}}" class="clay-card">
+    <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:16rpx;">🏆 商品排行</text>
+    <view wx:for="{{topGoods}}" wx:key="index" class="order-row">
+      <view class="or-left">
+        <view class="or-num {{index<3?'top':''}}">{{index+1}}</view>
+        <text style="font-size:28rpx;font-weight:500;">{{item.name}}</text>
+      </view>
+      <text style="font-size:26rpx;font-weight:600;color:#d97706;">卖出{{item.count}}份</text>
+    </view>
+  </view>
+</view>

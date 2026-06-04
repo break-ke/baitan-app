@@ -1,0 +1,74 @@
+<view class="page tabbar-page safe-bottom">
+  <!-- 搜索栏 -->
+  <view class="gs-bar">
+    <view class="gs-search">
+      <text>🔍</text>
+      <input placeholder="搜索商品..." bindinput="onSearch" value="{{keyword}}" />
+    </view>
+    <view class="gs-add" bindtap="showAddModal">+</view>
+  </view>
+
+  <!-- 分类 -->
+  <scroll-view scroll-x class="gs-cate">
+    <view wx:for="{{categories}}" wx:key="index" style="display:inline-flex;">
+      <view class="clay-tab {{currentCate == item.name ? 'active' : ''}}" bindtap="switchCate" data-cate="{{item.name}}">
+        <text>{{item.icon}}</text>
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 商品列表 -->
+  <view wx:if="{{filteredGoods.length == 0}}" class="clay-empty">还没有商品，点 + 添加</view>
+
+  <block wx:for="{{filteredGoods}}" wx:key="_id">
+    <view class="gs-card" bindtap="editGoods" data-item="{{item}}">
+      <view class="gs-left">
+        <view class="gs-ico {{item.category=='小吃'?'orange':item.category=='饮品'?'cyan':'pink'}}">
+          {{item.category=='小吃'?'🍢':item.category=='饮品'?'🥤':'📌'}}
+        </view>
+        <view class="gs-info">
+          <text class="gs-name">{{item.name}}</text>
+          <view class="gs-meta">
+            <text class="clay-tag orange sm">{{item.category}}</text>
+            <text class="gs-stock {{item.stock<=5?'warn':''}}">库存 {{item.stock}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="gs-right">
+        <text class="gs-price">¥{{item.price}}</text>
+        <text wx:if="{{item.cost}}" class="gs-cost">成本 ¥{{item.cost}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 弹窗 -->
+  <view wx:if="{{showModal}}" class="clay-overlay" bindtap="closeModal">
+    <view class="clay-modal" catchtap="preventClose" style="padding-bottom:{{keyboardHeight}}px;max-height:{{modalMaxHeight}}px;">
+      <view class="clay-modal-handle"></view>
+      <text class="clay-modal-title">{{isEdit ? '✏️ 编辑' : '➕ 添加'}}</text>
+      <view style="margin-bottom:24rpx;">
+        <text class="form-lb">名称</text>
+        <input class="clay-input" placeholder="如：烤面筋" value="{{editItem.name}}" bindinput="onFieldChange" data-field="name" adjust-position="false" />
+      </view>
+      <view class="flex gap">
+        <view style="flex:1;"><text class="form-lb">售价</text><input class="clay-input" placeholder="0" type="digit" value="{{editItem.price}}" bindinput="onFieldChange" data-field="price" adjust-position="false" /></view>
+        <view style="flex:1;"><text class="form-lb">成本</text><input class="clay-input" placeholder="0" type="digit" value="{{editItem.cost}}" bindinput="onFieldChange" data-field="cost" adjust-position="false" /></view>
+      </view>
+      <view class="flex gap" style="margin-top:20rpx;">
+        <view style="flex:1;"><text class="form-lb">库存</text><input class="clay-input" placeholder="0" type="number" value="{{editItem.stock}}" bindinput="onFieldChange" data-field="stock" adjust-position="false" /></view>
+        <view style="flex:1;"><text class="form-lb">分类</text>
+          <picker mode="selector" range="{{categories}}" range-key="name" value="{{cateIndex}}" bindchange="onCateChange">
+            <view class="clay-input flex-between"><text>{{editItem.category||'选择'}}</text><text style="color:#d1cbc4;">›</text></view>
+          </picker>
+        </view>
+      </view>
+      <view class="flex gap" style="margin-top:24rpx;">
+        <button wx:if="{{isEdit}}" class="clay-btn red sm block" style="width:30%;" bindtap="deleteGoods">🗑 删除</button>
+        <button class="clay-btn primary block" style="width:{{isEdit?'65%':'100%'}};" bindtap="saveGoods">{{isEdit?'✓ 保存':'✓ 添加'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="clay-fab" bindtap="showAddModal">+</view>
+</view>

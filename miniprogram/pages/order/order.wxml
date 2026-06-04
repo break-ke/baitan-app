@@ -1,0 +1,87 @@
+<view class="page tabbar-page safe-bottom">
+  <!-- 日历 -->
+  <view class="cal-card">
+    <view class="cal-header">
+      <text class="cal-nav" bindtap="prevMonth">◀</text>
+      <text style="font-size:30rpx;font-weight:700;">{{year}}年{{month}}月</text>
+      <text class="cal-nav" bindtap="nextMonth">▶</text>
+    </view>
+    <view class="cal-week">
+      <text wx:for="{{['日','一','二','三','四','五','六']}}" wx:key="index" class="cal-wd">{{item}}</text>
+    </view>
+    <view class="cal-grid">
+      <view wx:for="{{calendarDays}}" wx:key="index" class="cal-cell {{item.empty?'empty':''}} {{item.isToday?'istoday':''}} {{item.selected?'isselected':''}}" bindtap="{{item.empty?'': 'selectDay'}}" data-date="{{item.date}}">
+        <text wx:if="{{!item.empty}}" class="cal-num">{{item.day}}</text>
+        <view wx:if="{{!item.empty && monthData[item.date] && monthData[item.date].orders>0}}" class="cal-dot"></view>
+      </view>
+    </view>
+    <!-- 选中日统计 -->
+    <view class="cal-stat">
+      <view>
+        <text class="cal-stat-date">{{selectedDateStr}}</text>
+        <text wx:if="{{selectedIsToday}}" class="cal-stat-badge" style="margin-left:8rpx;">今日</text>
+      </view>
+      <view class="cal-stat-row">
+        <view class="cal-stat-item">
+          <text class="cal-stat-num orange">{{selectedOrders}}单</text>
+          <text class="cal-stat-label">订单</text>
+        </view>
+        <view class="cal-stat-item">
+          <text class="cal-stat-num orange">¥{{selectedRevenue}}</text>
+          <text class="cal-stat-label">营收</text>
+        </view>
+        <view class="cal-stat-item">
+          <text class="cal-stat-num {{selectedChange>0?'green':'red'}}">{{selectedChange>0?'↑':'↓'}}{{Math.abs(selectedChange)}}%</text>
+          <text class="cal-stat-label">较昨日</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 分类 -->
+  <scroll-view scroll-x class="cate-scroll">
+    <view wx:for="{{categories}}" wx:key="index" style="display:inline-flex;">
+      <view class="clay-tab {{currentCate==item.name?'active':''}}" bindtap="switchCate" data-cate="{{item.name}}">
+        <text>{{item.icon}}</text><text>{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 商品网格 -->
+  <view wx:if="{{filteredGoods.length == 0}}" class="clay-empty" style="padding:60rpx 0;">暂无商品</view>
+  <view class="goods-grid">
+    <view wx:for="{{filteredGoods}}" wx:key="_id" class="gcard" bindtap="addToCart" data-item="{{item}}">
+      <view class="gcard-badge" wx:if="{{item.todaySales > 0}}">{{item.todaySales}}</view>
+      <view class="gcard-name">{{item.name}}</view>
+      <view class="gcard-price">¥{{item.price}}</view>
+      <view class="gcard-stock {{item.stock<=5?'low':''}}">库存{{item.stock}}</view>
+    </view>
+  </view>
+
+  <!-- 购物车 -->
+  <view wx:if="{{cart.length > 0}}" class="cart-bar">
+    <view class="cart-items">
+      <view wx:for="{{cart}}" wx:key="index" class="cart-row">
+        <text class="cr-name">{{item.name}}</text>
+        <view class="cr-controls">
+          <view class="cr-btn minus" bindtap="changeQty" data-index="{{index}}" data-dir="-">−</view>
+          <text class="cr-num">{{item.qty}}</text>
+          <view class="cr-btn plus" bindtap="changeQty" data-index="{{index}}" data-dir="+">+</view>
+          <text class="cr-total">¥{{itemTotal(index)}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="cart-foot">
+      <view class="cf-pay">
+        <text class="cf-chip {{payMethod=='cash'?'on':''}}" bindtap="setPayMethod" data-method="cash">💵 现金</text>
+        <text class="cf-chip {{payMethod=='scan'?'on':''}}" bindtap="setPayMethod" data-method="scan">📱 扫码</text>
+      </view>
+      <view class="cf-sum">
+        <text class="cf-label">合计</text>
+        <text class="cf-amount">¥{{totalAmount}}</text>
+        <view class="cf-btn clear" bindtap="clearCart">清空</view>
+        <view class="cf-btn" bindtap="confirmOrder">收款</view>
+      </view>
+    </view>
+  </view>
+</view>

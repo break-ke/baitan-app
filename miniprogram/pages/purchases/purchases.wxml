@@ -1,0 +1,112 @@
+<view class="page safe-bottom">
+  <!-- 查询栏 -->
+  <view class="flex" style="margin-bottom:16rpx;gap:12rpx;">
+    <view class="clay-input" style="flex:1;display:flex;align-items:center;gap:8rpx;">
+      <text style="font-size:24rpx;">🔍</text>
+      <input placeholder="搜索供应商或商品..." value="{{searchKey}}" bindinput="onSearch" style="flex:1;height:100%;" />
+      <text wx:if="{{searchKey}}" style="font-size:24rpx;color:#9ca3af;" bindtap="clearSearch">✕</text>
+    </view>
+    <button class="clay-btn primary sm" bindtap="showAdd" style="white-space:nowrap;flex-shrink:0;">+ 记一笔</button>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="clay-card" style="padding:20rpx 16rpx;margin-bottom:16rpx;">
+    <view class="flex-between" style="gap:8rpx;">
+      <view style="flex:1;text-align:center;">
+        <text style="font-size:32rpx;font-weight:800;color:#d97706;display:block;line-height:1.2;">¥{{totalCostThisMonth}}</text>
+        <text style="font-size:20rpx;color:#9ca3af;display:block;margin-top:4rpx;">本月支出</text>
+      </view>
+      <view style="width:2rpx;height:36rpx;background:#e8e4df;align-self:center;"></view>
+      <view style="flex:1;text-align:center;">
+        <text style="font-size:32rpx;font-weight:800;color:#059669;display:block;line-height:1.2;">{{purchaseCount}}</text>
+        <text style="font-size:20rpx;color:#9ca3af;display:block;margin-top:4rpx;">进货次数</text>
+      </view>
+      <view style="width:2rpx;height:36rpx;background:#e8e4df;align-self:center;"></view>
+      <view style="flex:1;text-align:center;">
+        <text style="font-size:32rpx;font-weight:800;color:#2563eb;display:block;line-height:1.2;">{{supplierCount}}</text>
+        <text style="font-size:20rpx;color:#9ca3af;display:block;margin-top:4rpx;">供应商数</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{filteredList.length == 0 && list.length > 0}}" class="clay-empty" style="padding:100rpx 0;">
+    <text style="font-size:28rpx;">没有匹配的记录</text>
+  </view>
+  <view wx:elif="{{list.length == 0}}" class="clay-empty" style="padding:100rpx 0;">
+    <text style="font-size:28rpx;">还没有进货记录</text>
+    <text style="font-size:24rpx;color:#d1d5db;display:block;margin-top:8rpx;">点击右上角「记一笔」添加</text>
+  </view>
+  <view wx:for="{{filteredList}}" wx:key="_id" class="clay-card" style="padding:22rpx 20rpx;margin-bottom:12rpx;" bindtap="editItem" data-item="{{item}}">
+    <view class="flex-between">
+      <view class="flex-1" style="margin-right:16rpx;">
+        <view class="flex align-center" style="gap:8rpx;">
+          <text style="font-size:30rpx;font-weight:600;display:block;">{{item.supplier || '未知供应商'}}</text>
+          <text wx:if="{{item.isNew}}" class="tag" style="font-size:20rpx;padding:2rpx 12rpx;">新</text>
+        </view>
+        <text style="font-size:22rpx;color:#9ca3af;display:block;margin-top:4rpx;">
+          {{item.date}}
+          <text wx:if="{{item.items}}"> · {{item.items}}</text>
+        </text>
+      </view>
+      <view style="text-align:right;">
+        <text style="font-size:34rpx;font-weight:800;color:#d97706;display:block;">¥{{item.totalCost}}</text>
+        <text style="font-size:22rpx;color:#9ca3af;display:block;margin-top:2rpx;">{{item.payMethod || '现金'}}</text>
+      </view>
+    </view>
+    <text wx:if="{{item.note}}" style="display:block;font-size:22rpx;color:#9ca3af;margin-top:8rpx;padding:8rpx 12rpx;background:#f8f6f3;border-radius:8rpx;">📌 {{item.note}}</text>
+  </view>
+
+  <!-- 弹窗 (新增/编辑) -->
+  <view wx:if="{{showModal}}" class="clay-overlay" bindtap="closeModal">
+    <view class="clay-modal" catchtap="preventClose">
+      <view class="clay-modal-handle"></view>
+      <text class="clay-modal-title">{{isEdit ? '✏️ 编辑进货' : '📋 记一笔进货'}}</text>
+
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">供应商</text>
+        <input class="clay-input" placeholder="批发商名称" value="{{form.supplier}}" bindinput="onField" data-field="supplier" />
+      </view>
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">进货内容</text>
+        <!-- 下拉选商品 -->
+        <view wx:if="{{!isManualInput}}">
+          <picker class="clay-input" value="{{goodsNameIndex < 0 ? 0 : goodsNameIndex}}" range="{{goodsNames}}" bindchange="onGoodsSelect">
+            <view class="flex-between">
+              <text>{{goodsNameIndex < 0 ? '选择商品或手动输入' : goodsNames[goodsNameIndex]}}</text>
+              <text style="color:#9ca3af;">▾</text>
+            </view>
+          </picker>
+        </view>
+        <!-- 手动输入商品名 -->
+        <input wx:else class="clay-input" placeholder="输入商品名称" value="{{form.items}}" bindinput="onField" data-field="items" />
+        <!-- 数量 -->
+        <input class="clay-input" style="margin-top:10rpx;" placeholder="数量如：50斤、5箱" value="{{form.qty}}" bindinput="onField" data-field="qty" />
+      </view>
+      <view class="flex" style="gap:16rpx;margin-bottom:20rpx;">
+        <view style="flex:1;">
+          <text class="form-lb">总花费 (元)</text>
+          <input class="clay-input" type="digit" placeholder="0.00" value="{{form.totalCost}}" bindinput="onField" data-field="totalCost" />
+        </view>
+        <view style="flex:1;">
+          <text class="form-lb">支付方式</text>
+          <picker class="clay-input" value="{{payMethodIndex}}" range="{{payMethods}}" bindchange="onPayMethod">
+            <view class="flex-between">
+              <text>{{payMethods[payMethodIndex]}}</text>
+              <text style="color:#9ca3af;">▾</text>
+            </view>
+          </picker>
+        </view>
+      </view>
+      <view style="margin-bottom:28rpx;">
+        <text class="form-lb">备注</text>
+        <input class="clay-input" placeholder="可选" value="{{form.note}}" bindinput="onField" data-field="note" />
+      </view>
+
+      <view class="flex" style="gap:16rpx;">
+        <button wx:if="{{isEdit}}" class="clay-btn red sm" style="width:30%;" bindtap="deleteItem">🗑 删除</button>
+        <button class="clay-btn primary block" style="width:{{isEdit ? '65%' : '100%'}};" bindtap="save">{{isEdit ? '✓ 保存' : '✓ 添加'}}</button>
+      </view>
+    </view>
+  </view>
+</view>
