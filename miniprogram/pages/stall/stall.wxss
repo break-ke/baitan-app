@@ -30,6 +30,11 @@
   font-size: 112rpx;
   margin-bottom: 40rpx;
   box-shadow: 0 4rpx 12rpx rgba(99,102,241,0.10);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.empty-icon:active {
+  transform: scale(0.95);
+  box-shadow: 0 6rpx 24rpx rgba(99,102,241,0.25);
 }
 .empty-title {
   font-size: 36rpx;
@@ -161,32 +166,7 @@
   font-size: 32rpx;
 }
 
-/* ========== 悬浮开始按钮 ========== */
-.float-btn-wrap {
-  position: fixed;
-  bottom: 140rpx;
-  left: 32rpx;
-  right: 32rpx;
-  z-index: 100;
-}
-.btn-start {
-  display: block;
-  width: 100%;
-  padding: 32rpx;
-  border: none;
-  border-radius: 32rpx;
-  background: linear-gradient(135deg, #6366f1, #818cf8);
-  color: #fff;
-  font-size: 34rpx;
-  font-weight: 700;
-  box-shadow: 0 8rpx 32rpx rgba(99,102,241,0.35);
-  text-align: center;
-  letter-spacing: 1rpx;
-}
-.btn-start:active {
-  transform: scale(0.97);
-  opacity: 0.9;
-}
+/* 悬浮开始按钮已移除 - 改为点击圆形图标触发 */
 
 /* ========== 模态弹窗遮罩 ========== */
 .modal-overlay {
@@ -277,6 +257,17 @@
 .loc-input:focus {
   border-color: #6366f1;
   background: #fff;
+}
+/* 地图选点回显提示 */
+.selected-location-tip {
+  margin-top: 12rpx;
+  padding: 14rpx 18rpx;
+  background: #eef2ff;
+  border-radius: 14rpx;
+  font-size: 24rpx;
+  color: #4338ca;
+  line-height: 1.5;
+  word-break: break-all;
 }
 .loc-btn {
   padding: 16rpx 20rpx;

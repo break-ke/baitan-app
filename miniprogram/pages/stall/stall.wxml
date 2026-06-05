@@ -40,9 +40,12 @@
   <view wx:if="{{!activeStall}}">
     <!-- 引导步骤 -->
     <view class="empty-state">
-      <view class="empty-icon">🏪</view>
+      <!-- 圆形图标点击开始出摊 -->
+      <view class="empty-icon" bindtap="showStartForm" data-name="icon">
+        <text style="font-size:112rpx;">🏪</text>
+      </view>
       <text class="empty-title">今天还没有出摊</text>
-      <text class="empty-desc">点击下方按钮开始记录你的摆摊之旅，让每一次出摊都有迹可循 📊</text>
+      <text class="empty-desc">点击上方摊位图标开始记录你的摆摊之旅 📊</text>
       <view class="guide-steps">
         <view class="guide-step">
           <view class="step-num">1</view>
@@ -83,14 +86,9 @@
     </view>
   </view>
 
-  <!-- ==================== 悬浮开始按钮（未出摊时） ==================== -->
-  <view wx:if="{{!activeStall}}" class="float-btn-wrap">
-    <button class="btn-start" bindtap="showStartForm">🚀 开始出摊</button>
-  </view>
-
   <!-- ==================== 开始出摊表单弹窗 ==================== -->
-  <view wx:if="{{showStartForm}}" class="modal-overlay" catchtap="hideStartForm">
-    <view class="modal-card" catchtap="">
+  <view wx:if="{{showStartForm}}" class="modal-overlay" bindtap="hideStartForm">
+    <view class="modal-card" catchtap="noop">
       <view class="modal-header">
         <view class="btn-close-modal" bindtap="hideStartForm">✕</view>
         <text class="modal-title">🚀 开始出摊</text>
@@ -101,13 +99,14 @@
         <text class="form-label">📍 摆摊位置</text>
         <view class="location-row">
           <input class="loc-input" placeholder="输入位置名称..." value="{{formData.location}}" bindinput="onFieldChange" data-field="location" />
-          <button class="loc-btn" bindtap="chooseLocation">
+          <view class="loc-btn" bindtap="chooseLocation">
             <text class="loc-btn-icon">📍</text> 选点
-          </button>
-          <button class="loc-btn" bindtap="toggleLocations">
+          </view>
+          <view class="loc-btn" bindtap="toggleLocations">
             <text class="loc-btn-icon">📌</text> 常用
-          </button>
+          </view>
         </view>
+        <view wx:if="{{selectedLocationName}}" class="selected-location-tip">{{selectedLocationName}}</view>
       </view>
 
       <!-- 两列：评分 + 天气 -->
@@ -141,13 +140,13 @@
       </view>
 
       <!-- 确认按钮 -->
-      <button class="btn-submit" bindtap="confirmStartStall">🚀 开始出摊</button>
+      <view class="btn-submit" bindtap="confirmStartStall">🚀 开始出摊</view>
     </view>
   </view>
 
   <!-- ==================== 出摊记录详情弹窗 ==================== -->
   <view wx:if="{{showRecordDetail}}" class="modal-overlay" catchtap="hideRecordDetail">
-    <view class="detail-card" catchtap="">
+    <view class="detail-card" catchtap="noop">
       <view class="modal-header">
         <view class="btn-close-modal" bindtap="hideRecordDetail">✕</view>
         <text class="modal-title">📋 出摊详情</text>
@@ -183,15 +182,15 @@
         </view>
       </view>
       <view class="detail-actions">
-        <button class="detail-btn-outline" bindtap="hideRecordDetail">关闭</button>
-        <button wx:if="{{recordDetail.latitude}}" class="detail-btn-map" bindtap="openLocationMap">🗺 查看地图</button>
+        <view class="detail-btn-outline" bindtap="hideRecordDetail">关闭</view>
+        <view wx:if="{{recordDetail.latitude}}" class="detail-btn-map" bindtap="openLocationMap">🗺 查看地图</view>
       </view>
     </view>
   </view>
 
   <!-- ==================== 出摊总结弹窗 ==================== -->
   <view wx:if="{{showSummary}}" class="modal-overlay" catchtap="cancelEndStall">
-    <view class="summary-card" catchtap="">
+    <view class="summary-card" catchtap="noop">
       <text class="summary-title">📊 今日出摊总结</text>
       <view class="summary-body">
         <view class="summary-row">
@@ -208,8 +207,8 @@
         </view>
       </view>
       <view class="summary-actions">
-        <button class="summary-btn-outline" bindtap="cancelEndStall">取消</button>
-        <button class="summary-btn-danger" bindtap="confirmEndStall">✅ 确认收摊</button>
+        <view class="summary-btn-outline" bindtap="cancelEndStall">取消</view>
+        <view class="summary-btn-danger" bindtap="confirmEndStall">✅ 确认收摊</view>
       </view>
     </view>
   </view>

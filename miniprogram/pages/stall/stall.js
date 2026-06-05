@@ -16,6 +16,8 @@ Page({
     // 快捷备注标签（支持多选）
     noteTags: ['👥 人多','🙅 人少','👮 查岗','🌧 下雨','🚔 城管'],
     selectedNoteTags: [],
+    // 地图选点回显用（解决 input 脏状态不回显的问题）
+    selectedLocationName: '',
     // 出摊总结弹窗
     showSummary: false,
     summaryData: { duration:'', orders:0, revenue:'0.00' },
@@ -178,6 +180,7 @@ Page({
         todayOrders: 0,
         revenuePercent: 0,
         formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
+        selectedLocationName: '',
         showSummary: false,
         selectedNoteTags: []
       });
@@ -205,10 +208,14 @@ Page({
         this.setData({
           'formData.location': res.name,
           'formData.latitude': res.latitude,
-          'formData.longitude': res.longitude
+          'formData.longitude': res.longitude,
+          selectedLocationName: `📍 ${res.name}${res.address ? '（' + res.address + '）' : ''}`
         });
       },
-      fail: (err) => { console.error(err); }
+      fail: (err) => {
+        console.error('chooseLocation 失败', err);
+        wx.showToast({ title: '获取位置失败，请重试', icon: 'none' });
+      }
     });
   },
   // 常用位置：底部 ActionSheet 弹出
@@ -231,7 +238,8 @@ Page({
         this.setData({
           'formData.location': loc.name || loc.location || '',
           'formData.latitude': loc.latitude || null,
-          'formData.longitude': loc.longitude || null
+          'formData.longitude': loc.longitude || null,
+          selectedLocationName: `📍 ${loc.name || loc.location || '未命名位置'}`
         });
       }
     });
@@ -275,5 +283,6 @@ Page({
   },
   starRating(rating) {
     return '★'.repeat(rating);
-  }
+  },
+  noop() {}
 });
