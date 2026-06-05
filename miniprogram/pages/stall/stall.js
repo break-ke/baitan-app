@@ -9,12 +9,25 @@ Page({
     todayRevenue: '0.00',
     todayOrders: 0,
     formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
-    weathers: ['晴','阴','小雨','大雨','热','冷']
+    weathers: ['晴','阴','小雨','大雨','热','冷'],
+    // 常用位置
+    locationsList: [],
+    showLocations: false,
+    // 快捷备注标签
+    noteTags: ['人多','人少','查岗','下雨','城管'],
+    selectedNoteTag: '',
+    // 出摊总结弹窗
+    showSummary: false,
+    summaryData: { duration:'', orders:0, revenue:'0.00' }
   },
   onLoad() { this.loadData(); },
   onShow() { this.loadData(); },
   async loadData() {
     try {
+      // 加载常用位置
+      const locRes = await db.collection('locations').get();
+      this.setData({ locationsList: locRes.data || [] });
+
       const activeRes = await db.collection('stalls').where({ status:'active' }).get();
       const active = activeRes.data.length > 0 ? activeRes.data[0] : null;
       this.setData({ activeStall: active });
@@ -56,16 +69,33 @@ Page({
     const s = Math.floor((diff % 60000) / 1000);
     this.setData({ duration: `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` });
   },
+  // 自动获取天气（出摊开始时）
+  async getAutoWeather() {
+    try {
+      const locRes = await wx.getLocation({ type: 'wgs84' });
+      // 填充经纬度到表单
+      this.setData({
+        'formData.latitude': locRes.latitude,
+        'formData.longitude': locRes.longitude
+      });
+    } catch(e) {
+      console.warn('自动获取位置失败，使用手动选择', e);
+    }
+  },
   async startStall() {
     const f = this.data.formData;
     const now = new Date();
+    // 尝试自动获取位置和天气
+    await this.getAutoWeather();
+    // 取最新的 formData（getAutoWeather 可能已更新经纬度）
+    const fd = this.data.formData;
     const stallData = {
-      location: f.location || '未记录',
-      rating: f.rating,
-      weather: f.weather,
-      note: f.note,
-      latitude: f.latitude,
-      longitude: f.longitude,
+      location: fd.location || '未记录',
+      rating: fd.rating,
+      weather: fd.weather,
+      note: fd.note,
+      latitude: fd.latitude,
+      longitude: fd.longitude,
       status: 'active',
       date: util.formatDate(now),
       startTime: util.formatTime(now),
@@ -87,37 +117,51 @@ Page({
       wx.showToast({ title:'启动失败', icon:'error' });
     }
   },
+  // 结束出摊 → 弹总结弹窗
   async endStall() {
     const stall = this.data.activeStall;
     if(!stall) return;
-    wx.showModal({
-      title:'结束出摊',
-      content:`出摊时长：${this.data.duration}`, success: async (res) => {
-        if(res.confirm) {
-          const now = new Date();
-          try {
-            await db.collection('stalls').doc(stall._id).update({
-              data: { status:'ended', endTime: util.formatTime(now), endDate: util.formatDate(now) }
-            });
-            if(this._timer) clearInterval(this._timer);
-            // 数据清零
-            this.setData({
-              activeStall: null,
-              duration: '00:00:00',
-              todayRevenue: '0.00',
-              todayOrders: 0,
-              formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null }
-            });
-            wx.showToast({ title:'收摊啦！今天辛苦了！' });
-            this.loadData();
-          } catch(e) { console.error(e); }
-        }
+    this.setData({
+      showSummary: true,
+      summaryData: {
+        duration: this.data.duration,
+        orders: this.data.todayOrders,
+        revenue: this.data.todayRevenue
       }
     });
+  },
+  // 确认收摊
+  async confirmEndStall() {
+    const stall = this.data.activeStall;
+    if(!stall) return;
+    const now = new Date();
+    try {
+      await db.collection('stalls').doc(stall._id).update({
+        data: { status:'ended', endTime: util.formatTime(now), endDate: util.formatDate(now) }
+      });
+      if(this._timer) clearInterval(this._timer);
+      this.setData({
+        activeStall: null,
+        duration: '00:00:00',
+        todayRevenue: '0.00',
+        todayOrders: 0,
+        formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
+        showSummary: false,
+        selectedNoteTag: ''
+      });
+      wx.showToast({ title:'收摊啦！今天辛苦了！' });
+      this.loadData();
+    } catch(e) { console.error(e); }
+  },
+  // 取消收摊
+  cancelEndStall() {
+    this.setData({ showSummary: false });
   },
   onFieldChange(e) {
     const field = e.currentTarget.dataset.field;
     const d={}; d['formData.'+field]=e.detail.value; this.setData(d);
+    // 折叠位置下拉
+    if (field === 'location') this.setData({ showLocations: false });
   },
   setRating(e) {
     this.setData({ 'formData.rating': e.currentTarget.dataset.rating });
@@ -131,10 +175,34 @@ Page({
         this.setData({
           'formData.location': res.name,
           'formData.latitude': res.latitude,
-          'formData.longitude': res.longitude
+          'formData.longitude': res.longitude,
+          showLocations: false
         });
       },
       fail: (err) => { console.error(err); }
+    });
+  },
+  // 常用位置：切换下拉
+  toggleLocations() {
+    this.setData({ showLocations: !this.data.showLocations });
+  },
+  // 常用位置：选择填充
+  selectLocation(e) {
+    const loc = e.currentTarget.dataset.item;
+    this.setData({
+      'formData.location': loc.name || loc.location || '',
+      'formData.latitude': loc.latitude || null,
+      'formData.longitude': loc.longitude || null,
+      showLocations: false
+    });
+  },
+  // 快捷备注标签：点击标签
+  selectNoteTag(e) {
+    const tag = e.currentTarget.dataset.tag;
+    const newTag = this.data.selectedNoteTag === tag ? '' : tag;
+    this.setData({
+      selectedNoteTag: newTag,
+      'formData.note': newTag
     });
   },
   starRating(rating) {

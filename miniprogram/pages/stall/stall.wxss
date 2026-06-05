@@ -1,1 +1,43 @@
 /* 出摊页 - 样式由全局粘土风提供 */
+
+/* 快捷备注标签 */
+.tag-btn {
+  display:inline-block;
+  padding:6rpx 20rpx;
+  border-radius:30rpx;
+  font-size:24rpx;
+  border:2rpx solid #e5e7eb;
+  background:#fff;
+  color:#6b7280;
+  transition:all 0.2s;
+}
+.tag-btn-active {
+  background:linear-gradient(135deg,#d97706,#f59e0b);
+  border-color:#d97706;
+  color:#fff;
+  font-weight:600;
+}
+
+/* 常用位置下拉 hover 效果 */
+.hover-bg {
+  background-color:#fef3c7;
+}
+
+/* 出摊总结弹窗 */
+.summary-overlay {
+  position:fixed;
+  top:0;left:0;right:0;bottom:0;
+  background:rgba(0,0,0,0.5);
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.summary-card {
+  background:#fff;
+  border-radius:24rpx;
+  padding:40rpx 36rpx;
+  width:82%;
+  max-width:600rpx;
+  box-shadow:0 8rpx 40rpx rgba(0,0,0,0.15);
+}
