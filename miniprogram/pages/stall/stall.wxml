@@ -34,6 +34,7 @@
     <view style="margin-bottom:24rpx;">
       <text class="form-lb">位置名称</text>
       <input class="clay-input" placeholder="如：夜市东门、步行街口" value="{{formData.location}}" bindinput="onFieldChange" data-field="location" style="width:100%;" />
+      <button class="clay-btn outline sm" bindtap="chooseLocation" style="width:auto;padding:8rpx 20rpx;margin-top:8rpx;font-size:24rpx;">📍 在地图上选择</button>
     </view>
     <view style="margin-bottom:20rpx;">
       <text class="form-lb">人流量评分</text>

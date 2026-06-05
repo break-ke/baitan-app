@@ -8,7 +8,7 @@ Page({
     duration: '00:00:00',
     todayRevenue: '0.00',
     todayOrders: 0,
-    formData: { location:'', rating:0, weather:'晴', note:'' },
+    formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
     weathers: ['晴','阴','小雨','大雨','热','冷']
   },
   onLoad() { this.loadData(); },
@@ -64,6 +64,8 @@ Page({
       rating: f.rating,
       weather: f.weather,
       note: f.note,
+      latitude: f.latitude,
+      longitude: f.longitude,
       status: 'active',
       date: util.formatDate(now),
       startTime: util.formatTime(now),
@@ -104,7 +106,7 @@ Page({
               duration: '00:00:00',
               todayRevenue: '0.00',
               todayOrders: 0,
-              formData: { location:'', rating:0, weather:'晴', note:'' }
+              formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null }
             });
             wx.showToast({ title:'收摊啦！今天辛苦了！' });
             this.loadData();
@@ -122,6 +124,18 @@ Page({
   },
   setWeather(e) {
     this.setData({ 'formData.weather': e.currentTarget.dataset.w });
+  },
+  chooseLocation() {
+    wx.chooseLocation({
+      success: (res) => {
+        this.setData({
+          'formData.location': res.name,
+          'formData.latitude': res.latitude,
+          'formData.longitude': res.longitude
+        });
+      },
+      fail: (err) => { console.error(err); }
+    });
   },
   starRating(rating) {
     return '★'.repeat(rating);

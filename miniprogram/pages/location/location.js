@@ -1,6 +1,6 @@
 const db = wx.cloud.database();
 Page({
-  data: { list:[], sortedList:[], bestLocation:'', showModal:false, isEdit:false, editId:null, form:{name:'',address:'',rating:0,pros:'',cons:'',notes:''} },
+  data: { list:[], sortedList:[], bestLocation:'', showModal:false, isEdit:false, editId:null, form:{name:'',address:'',rating:0,pros:'',cons:'',notes:'',latitude:null,longitude:null} },
   onLoad() { this.loadData(); },
   onShow() { this.loadData(); },
   async loadData() {
@@ -12,20 +12,42 @@ Page({
       this.setData({ list, sortedList: list, bestLocation: best });
     } catch(e) { console.error(e); }
   },
-  showAdd() { this.setData({ showModal:true, isEdit:false, editId:null, form:{name:'',address:'',rating:0,pros:'',cons:'',notes:''} }); },
+  showAdd() { this.setData({ showModal:true, isEdit:false, editId:null, form:{name:'',address:'',rating:0,pros:'',cons:'',notes:'',latitude:null,longitude:null} }); },
   editLocation(e) {
     const item = e.currentTarget.dataset.item;
-    this.setData({ showModal:true, isEdit:true, editId:item._id, form:{name:item.name,address:item.address||'',rating:item.rating||0,pros:item.pros||'',cons:item.cons||'',notes:item.notes||''} });
+    this.setData({ showModal:true, isEdit:true, editId:item._id, form:{name:item.name,address:item.address||'',rating:item.rating||0,pros:item.pros||'',cons:item.cons||'',notes:item.notes||'',latitude:item.latitude||null,longitude:item.longitude||null} });
   },
   closeModal() { this.setData({ showModal:false }); },
   onField(e) { const f=e.currentTarget.dataset.field; const d={}; d['form.'+f]=e.detail.value; this.setData(d); },
   preventClose() {},
+  chooseMapLocation() {
+    wx.chooseLocation({
+      success: (res) => {
+        this.setData({
+          'form.name': res.name,
+          'form.address': res.address,
+          'form.latitude': res.latitude,
+          'form.longitude': res.longitude
+        });
+      },
+      fail: (err) => { console.error(err); }
+    });
+  },
+  viewMap(e) {
+    const item = e.currentTarget.dataset.item;
+    wx.openLocation({
+      latitude: item.latitude,
+      longitude: item.longitude,
+      name: item.name,
+      address: item.address || ''
+    });
+  },
   setRating(e) { this.setData({ 'form.rating': e.currentTarget.dataset.rating }); },
   async save() {
     const f = this.data.form;
     if(!f.name) { wx.showToast({ title:'请输入位置名称', icon:'none' }); return; }
     try {
-      const data = { name:f.name, address:f.address, rating:f.rating, pros:f.pros, cons:f.cons, notes:f.notes };
+      const data = { name:f.name, address:f.address, rating:f.rating, pros:f.pros, cons:f.cons, notes:f.notes, latitude:f.latitude, longitude:f.longitude };
       if(this.data.isEdit) {
         await db.collection('locations').doc(this.data.editId).update({ data });
       } else {
