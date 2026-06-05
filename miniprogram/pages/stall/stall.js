@@ -10,12 +10,12 @@ Page({
     todayOrders: 0,
     revenuePercent: 0,
     formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
-    weathers: ['晴','阴','小雨','大雨','热','冷'],
+    weathers: ['☀️ 晴','☁️ 阴','🌦 小雨','🌧 大雨','🔥 热','❄️ 冷'],
     // 常用位置
     locationsList: [],
-    // 快捷备注标签
-    noteTags: ['人多','人少','查岗','下雨','城管'],
-    selectedNoteTag: '',
+    // 快捷备注标签（支持多选）
+    noteTags: ['👥 人多','🙅 人少','👮 查岗','🌧 下雨','🚔 城管'],
+    selectedNoteTags: [],
     // 出摊总结弹窗
     showSummary: false,
     summaryData: { duration:'', orders:0, revenue:'0.00' },
@@ -98,7 +98,10 @@ Page({
   },
   // 显示开始出摊表单弹窗
   showStartForm() {
-    this.setData({ showStartForm: true });
+    this.setData({
+      showStartForm: true,
+      selectedNoteTags: []
+    });
   },
   // 隐藏开始出摊表单弹窗
   hideStartForm() {
@@ -176,7 +179,7 @@ Page({
         revenuePercent: 0,
         formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
         showSummary: false,
-        selectedNoteTag: ''
+        selectedNoteTags: []
       });
       wx.showToast({ title:'收摊啦！今天辛苦了！' });
       this.loadData();
@@ -208,7 +211,7 @@ Page({
       fail: (err) => { console.error(err); }
     });
   },
-  // 常用位置：改为底部 ActionSheet 弹出
+  // 常用位置：底部 ActionSheet 弹出
   toggleLocations() {
     const list = this.data.locationsList;
     if (!list || list.length === 0) {
@@ -233,13 +236,19 @@ Page({
       }
     });
   },
-  // 快捷备注标签：点击标签
+  // 快捷备注标签：多选切换
   selectNoteTag(e) {
     const tag = e.currentTarget.dataset.tag;
-    const newTag = this.data.selectedNoteTag === tag ? '' : tag;
+    let selectedTags = [...this.data.selectedNoteTags];
+    const idx = selectedTags.indexOf(tag);
+    if (idx > -1) {
+      selectedTags.splice(idx, 1);
+    } else {
+      selectedTags.push(tag);
+    }
     this.setData({
-      selectedNoteTag: newTag,
-      'formData.note': newTag
+      selectedNoteTags: selectedTags,
+      'formData.note': selectedTags.join('、')
     });
   },
   // 出摊记录详情
