@@ -18,13 +18,8 @@
   font-weight:600;
 }
 
-/* 常用位置下拉 hover 效果 */
-.hover-bg {
-  background-color:#fef3c7;
-}
-
-/* 出摊总结弹窗 */
-.summary-overlay {
+/* 模态弹窗通用样式 */
+.modal-overlay {
   position:fixed;
   top:0;left:0;right:0;bottom:0;
   background:rgba(0,0,0,0.5);
@@ -33,6 +28,18 @@
   align-items:center;
   justify-content:center;
 }
+.modal-card {
+  background:#fff;
+  border-radius:24rpx;
+  padding:36rpx 32rpx;
+  width:88%;
+  max-width:640rpx;
+  max-height:80vh;
+  overflow-y:auto;
+  box-shadow:0 8rpx 40rpx rgba(0,0,0,0.15);
+}
+
+/* 出摊总结弹窗 */
 .summary-card {
   background:#fff;
   border-radius:24rpx;
@@ -40,4 +47,34 @@
   width:82%;
   max-width:600rpx;
   box-shadow:0 8rpx 40rpx rgba(0,0,0,0.15);
+}
+
+/* 详情行 */
+.detail-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding:14rpx 0;
+  border-bottom:1rpx solid #f3f4f6;
+  flex-wrap:wrap;
+  gap:8rpx;
+}
+
+/* 开始出摊悬浮按钮 */
+.start-stall-btn {
+  position:fixed;
+  bottom:140rpx;
+  left:32rpx;
+  right:32rpx;
+  height:100rpx;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  border-radius:50rpx;
+  color:#fff;
+  font-weight:700;
+  font-size:34rpx;
+  box-shadow:0 6rpx 24rpx rgba(245,158,11,0.4);
+  z-index:100;
 }

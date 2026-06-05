@@ -8,17 +8,22 @@ Page({
     duration: '00:00:00',
     todayRevenue: '0.00',
     todayOrders: 0,
+    revenuePercent: 0,
     formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
     weathers: ['晴','阴','小雨','大雨','热','冷'],
     // 常用位置
     locationsList: [],
-    showLocations: false,
     // 快捷备注标签
     noteTags: ['人多','人少','查岗','下雨','城管'],
     selectedNoteTag: '',
     // 出摊总结弹窗
     showSummary: false,
-    summaryData: { duration:'', orders:0, revenue:'0.00' }
+    summaryData: { duration:'', orders:0, revenue:'0.00' },
+    // 开始出摊表单弹窗
+    showStartForm: false,
+    // 出摊记录详情
+    showRecordDetail: false,
+    recordDetail: {}
   },
   onLoad() { this.loadData(); },
   onShow() { this.loadData(); },
@@ -41,9 +46,18 @@ Page({
         const ordersRes = await db.collection('orders').where({ date:today }).get();
         let rev = 0;
         ordersRes.data.forEach(o => { rev += o.totalAmount || 0; });
-        this.setData({ todayRevenue: rev.toFixed(2), todayOrders: ordersRes.data.length });
+        this.setData({
+          todayRevenue: rev.toFixed(2),
+          todayOrders: ordersRes.data.length,
+          revenuePercent: this.calcRevenuePercent(rev)
+        });
       }
     } catch(e) { console.error(e); }
+  },
+  calcRevenuePercent(revenue) {
+    const target = 200;
+    const pct = (revenue / target) * 100;
+    return Math.min(pct, 100);
   },
   startTimer() {
     if(this._timer) clearInterval(this._timer);
@@ -82,6 +96,19 @@ Page({
       console.warn('自动获取位置失败，使用手动选择', e);
     }
   },
+  // 显示开始出摊表单弹窗
+  showStartForm() {
+    this.setData({ showStartForm: true });
+  },
+  // 隐藏开始出摊表单弹窗
+  hideStartForm() {
+    this.setData({ showStartForm: false });
+  },
+  // 从弹窗确认开始出摊
+  async confirmStartStall() {
+    this.setData({ showStartForm: false });
+    await this.startStall();
+  },
   async startStall() {
     const f = this.data.formData;
     const now = new Date();
@@ -108,7 +135,8 @@ Page({
         activeStall: stallData,
         duration: '00:00:00',
         todayRevenue: '0.00',
-        todayOrders: 0
+        todayOrders: 0,
+        revenuePercent: 0
       });
       this.startTimer();
       wx.showToast({ title:'出摊了！加油！' });
@@ -145,6 +173,7 @@ Page({
         duration: '00:00:00',
         todayRevenue: '0.00',
         todayOrders: 0,
+        revenuePercent: 0,
         formData: { location:'', rating:0, weather:'晴', note:'', latitude:null, longitude:null },
         showSummary: false,
         selectedNoteTag: ''
@@ -160,8 +189,6 @@ Page({
   onFieldChange(e) {
     const field = e.currentTarget.dataset.field;
     const d={}; d['formData.'+field]=e.detail.value; this.setData(d);
-    // 折叠位置下拉
-    if (field === 'location') this.setData({ showLocations: false });
   },
   setRating(e) {
     this.setData({ 'formData.rating': e.currentTarget.dataset.rating });
@@ -175,25 +202,35 @@ Page({
         this.setData({
           'formData.location': res.name,
           'formData.latitude': res.latitude,
-          'formData.longitude': res.longitude,
-          showLocations: false
+          'formData.longitude': res.longitude
         });
       },
       fail: (err) => { console.error(err); }
     });
   },
-  // 常用位置：切换下拉
+  // 常用位置：改为底部 ActionSheet 弹出
   toggleLocations() {
-    this.setData({ showLocations: !this.data.showLocations });
-  },
-  // 常用位置：选择填充
-  selectLocation(e) {
-    const loc = e.currentTarget.dataset.item;
-    this.setData({
-      'formData.location': loc.name || loc.location || '',
-      'formData.latitude': loc.latitude || null,
-      'formData.longitude': loc.longitude || null,
-      showLocations: false
+    const list = this.data.locationsList;
+    if (!list || list.length === 0) {
+      wx.showToast({ title: '暂无常用位置', icon: 'none' });
+      return;
+    }
+    const itemList = list.map(item => {
+      if (item.latitude) {
+        return `📍 ${item.name || item.location || '未命名位置'} (${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)})`;
+      }
+      return item.name || item.location || '未命名位置';
+    });
+    wx.showActionSheet({
+      itemList: itemList,
+      success: (res) => {
+        const loc = list[res.tapIndex];
+        this.setData({
+          'formData.location': loc.name || loc.location || '',
+          'formData.latitude': loc.latitude || null,
+          'formData.longitude': loc.longitude || null
+        });
+      }
     });
   },
   // 快捷备注标签：点击标签
@@ -204,6 +241,28 @@ Page({
       selectedNoteTag: newTag,
       'formData.note': newTag
     });
+  },
+  // 出摊记录详情
+  showRecordDetail(e) {
+    const item = e.currentTarget.dataset.item;
+    this.setData({
+      showRecordDetail: true,
+      recordDetail: item
+    });
+  },
+  hideRecordDetail() {
+    this.setData({ showRecordDetail: false, recordDetail: {} });
+  },
+  openLocationMap() {
+    const loc = this.data.recordDetail;
+    if (loc.latitude && loc.longitude) {
+      wx.openLocation({
+        latitude: loc.latitude,
+        longitude: loc.longitude,
+        name: loc.location || '位置',
+        scale: 18
+      });
+    }
   },
   starRating(rating) {
     return '★'.repeat(rating);

@@ -1,64 +1,70 @@
 <view class="page tabbar-page safe-bottom">
-  <!-- 开始 / 出摊中 -->
-  <view wx:if="{{!activeStall}}" class="clay-card flex-center" style="padding:60rpx 0;flex-direction:column;gap:12rpx;background:linear-gradient(135deg,#fef3c7,#fde68a);" bindtap="startStall">
-    <text style="font-size:72rpx;">🚚</text>
-    <text style="font-size:34rpx;font-weight:700;">点击开始出摊</text>
-    <text style="font-size:24rpx;color:rgba(0,0,0,0.5);">记录你的每一次出摊</text>
-  </view>
-
+  <!-- 出摊中卡片 -->
   <view wx:if="{{activeStall}}" class="clay-card green" style="padding:24rpx 24rpx 20rpx;overflow:visible;">
     <view style="display:flex;justify-content:space-between;align-items:center;">
       <text style="font-size:30rpx;font-weight:700;color:#1a1a1a;">📍 正在出摊</text>
       <button class="clay-btn red sm" bindtap="endStall" style="width:auto;padding:8rpx 24rpx;margin:0;font-size:24rpx;line-height:1.2;min-height:0;">结束</button>
     </view>
-    <!-- 计时器 -->
+    <!-- 计时器：加浅色背景圆角框 -->
     <view style="text-align:center;margin-top:20rpx;">
-      <text style="font-size:80rpx;font-weight:800;font-family:monospace;letter-spacing:10rpx;color:#1a1a1a;display:inline-block;">{{duration}}</text>
+      <view style="display:inline-block;background:#fef3c7;border-radius:16rpx;padding:8rpx 32rpx;">
+        <text style="font-size:80rpx;font-weight:800;font-family:monospace;letter-spacing:10rpx;color:#1a1a1a;display:inline-block;">{{duration}}</text>
+      </view>
     </view>
-    <view class="flex-between" style="width:70%;margin:12rpx auto 0;">
+    <view class="flex-between" style="width:80%;margin:12rpx auto 0;">
       <view style="text-align:center;flex:1;">
-        <text style="font-size:32rpx;font-weight:800;color:#d97706;display:block;">¥{{todayRevenue}}</text>
+        <view style="display:flex;align-items:center;justify-content:center;gap:4rpx;">
+          <text style="font-size:36rpx;font-weight:800;color:#ea580c;">¥</text>
+          <text style="font-size:42rpx;font-weight:800;color:#ea580c;">{{todayRevenue}}</text>
+        </view>
         <text style="font-size:22rpx;color:#6b7280;display:block;">今日收入</text>
       </view>
       <view style="width:2rpx;height:28rpx;background:#e0dcd6;"></view>
       <view style="text-align:center;flex:1;">
-        <text style="font-size:32rpx;font-weight:800;color:#d97706;display:block;">{{todayOrders}}</text>
+        <text style="font-size:42rpx;font-weight:800;color:#ea580c;display:block;">{{todayOrders}}</text>
         <text style="font-size:22rpx;color:#6b7280;display:block;">今日订单</text>
       </view>
     </view>
+    <!-- 进度条 -->
+    <view style="margin-top:16rpx;padding:0 20rpx;">
+      <view style="height:12rpx;background:#f3f4f6;border-radius:6rpx;overflow:hidden;">
+        <view style="height:100%;width:{{revenuePercent}}%;background:linear-gradient(90deg,#f59e0b,#ea580c);border-radius:6rpx;transition:width 0.3s;"></view>
+      </view>
+      <text style="font-size:20rpx;color:#9ca3af;display:block;text-align:center;margin-top:4rpx;">目标 ¥200</text>
+    </view>
   </view>
 
-  <!-- 摆摊信息 -->
-  <view class="clay-card" style="margin-top:16rpx;">
+  <!-- 摆摊信息卡片（未出摊时显示） -->
+  <view wx:if="{{!activeStall}}" class="clay-card" style="margin-top:16rpx;padding-bottom:180rpx;">
     <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:20rpx;">📍 摆摊信息</text>
+    <!-- 第一行：位置名称（整行） -->
     <view style="margin-bottom:24rpx;">
       <text class="form-lb">位置名称</text>
       <input class="clay-input" placeholder="如：夜市东门、步行街口" value="{{formData.location}}" bindinput="onFieldChange" data-field="location" style="width:100%;" />
-      <view style="display:flex;align-items:center;gap:12rpx;margin-top:8rpx;">
-        <button class="clay-btn outline sm" bindtap="chooseLocation" style="width:auto;padding:8rpx 20rpx;font-size:24rpx;">📍 在地图上选择</button>
-        <button class="clay-btn outline sm" bindtap="toggleLocations" style="width:auto;padding:8rpx 20rpx;font-size:24rpx;{{showLocations?'background:#fef3c7;border-color:#d97706;color:#d97706;':''}}">▼ 常用位置</button>
-      </view>
-      <!-- 常用位置下拉列表 -->
-      <view wx:if="{{showLocations && locationsList.length > 0}}" style="margin-top:10rpx;background:#fff;border:2rpx solid #e5e7eb;border-radius:12rpx;max-height:300rpx;overflow-y:auto;">
-        <view wx:for="{{locationsList}}" wx:key="index" data-item="{{item}}" bindtap="selectLocation" style="padding:16rpx 20rpx;border-bottom:1rpx solid #f3f4f6;font-size:26rpx;color:#374151;" hover-class="hover-bg">
-          <text>{{item.name || item.location || '未命名位置'}}</text>
-          <text wx:if="{{item.latitude}}" style="font-size:20rpx;color:#9ca3af;margin-left:12rpx;">📍 {{item.latitude.toFixed(4)}}, {{item.longitude.toFixed(4)}}</text>
+    </view>
+    <!-- 第二行：地图选点 + 常用位置（整行） -->
+    <view style="display:flex;align-items:center;gap:12rpx;margin-bottom:24rpx;">
+      <button class="clay-btn outline sm" bindtap="chooseLocation" style="width:auto;padding:8rpx 20rpx;font-size:24rpx;">📍 在地图上选择</button>
+      <button class="clay-btn outline sm" bindtap="toggleLocations" style="width:auto;padding:8rpx 20rpx;font-size:24rpx;">▼ 常用位置</button>
+    </view>
+    <!-- 第三行：两列布局（评分 + 天气）用 flex-wrap -->
+    <view style="display:flex;flex-wrap:wrap;gap:24rpx;margin-bottom:24rpx;">
+      <view style="flex:1;min-width:200rpx;">
+        <text class="form-lb">人流量评分</text>
+        <view class="flex gap-sm" style="margin-top:6rpx;">
+          <text wx:for="{{[1,2,3,4,5]}}" wx:key="index" style="font-size:44rpx;{{formData.rating>=item?'color:#f59e0b;text-shadow:0 2rpx 8rpx rgba(245,158,11,0.3);':'color:#e5e7eb;'}}" bindtap="setRating" data-rating="{{item}}">★</text>
         </view>
       </view>
-      <view wx:if="{{showLocations && locationsList.length == 0}}" style="margin-top:10rpx;padding:20rpx;text-align:center;font-size:24rpx;color:#9ca3af;background:#f9fafb;border-radius:12rpx;">暂无常用位置</view>
-    </view>
-    <view style="margin-bottom:20rpx;">
-      <text class="form-lb">人流量评分</text>
-      <view class="flex gap-sm" style="margin-top:6rpx;">
-        <text wx:for="{{[1,2,3,4,5]}}" wx:key="index" style="font-size:44rpx;{{formData.rating>=item?'color:#f59e0b;text-shadow:0 2rpx 8rpx rgba(245,158,11,0.3);':'color:#e5e7eb;'}}" bindtap="setRating" data-rating="{{item}}">★</text>
+      <view style="flex:1;min-width:200rpx;">
+        <text class="form-lb">天气</text>
+        <view class="flex gap" style="margin-top:6rpx;flex-wrap:wrap;">
+          <view wx:for="{{weathers}}" wx:key="index" class="clay-tag {{formData.weather==item?'active':''}}" style="{{formData.weather==item?'background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;':''}}" bindtap="setWeather" data-w="{{item}}">{{item}}</view>
+        </view>
       </view>
     </view>
-    <view class="flex gap" style="margin-bottom:20rpx;">
-      <view wx:for="{{weathers}}" wx:key="index" class="clay-tag {{formData.weather==item?'active':''}}" style="{{formData.weather==item?'background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;':''}}" bindtap="setWeather" data-w="{{item}}">{{item}}</view>
-    </view>
+    <!-- 第四行：备注（整行） -->
     <view>
       <text class="form-lb">备注</text>
-      <!-- 快捷备注标签 -->
       <view class="flex gap-sm" style="margin-bottom:10rpx;flex-wrap:wrap;">
         <view wx:for="{{noteTags}}" wx:key="index" class="tag-btn {{selectedNoteTag==item?'tag-btn-active':''}}" bindtap="selectNoteTag" data-tag="{{item}}">{{item}}</view>
       </view>
@@ -70,7 +76,7 @@
   <view class="clay-card" style="padding-bottom:8rpx;">
     <text style="font-size:28rpx;font-weight:700;display:block;margin-bottom:16rpx;">出摊记录</text>
     <view wx:if="{{stallList.length == 0}}" class="clay-empty" style="padding:40rpx 0;">还没有出摊记录</view>
-    <view wx:for="{{stallList}}" wx:key="_id" class="order-row">
+    <view wx:for="{{stallList}}" wx:key="_id" class="order-row" bindtap="showRecordDetail" data-item="{{item}}">
       <view class="or-left">
         <text style="font-size:28rpx;font-weight:500;display:block;">{{item.location || '未记录位置'}}</text>
         <text style="font-size:22rpx;color:#9ca3af;">{{item.date}} {{item.startTime}}</text>
@@ -82,9 +88,96 @@
     </view>
   </view>
 
+  <!-- 开始出摊悬浮按钮（未出摊时显示） -->
+  <view wx:if="{{!activeStall}}" class="start-stall-btn" bindtap="showStartForm">
+    <text style="font-size:34rpx;font-weight:700;">🚀 开始出摊</text>
+  </view>
+
+  <!-- 开始出摊表单弹窗 -->
+  <view wx:if="{{showStartForm}}" class="modal-overlay" catchtap="hideStartForm">
+    <view class="modal-card" catchtap="">
+      <text style="font-size:32rpx;font-weight:800;display:block;text-align:center;margin-bottom:24rpx;">🚀 开始出摊</text>
+      <!-- 位置名称 -->
+      <view style="margin-bottom:20rpx;">
+        <text class="form-lb">位置名称</text>
+        <input class="clay-input" placeholder="如：夜市东门、步行街口" value="{{formData.location}}" bindinput="onFieldChange" data-field="location" style="width:100%;" />
+      </view>
+      <!-- 地图选点 + 常用位置 -->
+      <view style="display:flex;align-items:center;gap:12rpx;margin-bottom:20rpx;">
+        <button class="clay-btn outline sm" bindtap="chooseLocation" style="width:auto;padding:8rpx 20rpx;font-size:24rpx;">📍 在地图上选择</button>
+        <button class="clay-btn outline sm" bindtap="toggleLocations" style="width:auto;padding:8rpx 20rpx;font-size:24rpx;">▼ 常用位置</button>
+      </view>
+      <!-- 两列：评分 + 天气 -->
+      <view style="display:flex;flex-wrap:wrap;gap:20rpx;margin-bottom:20rpx;">
+        <view style="flex:1;min-width:200rpx;">
+          <text class="form-lb">人流量评分</text>
+          <view class="flex gap-sm" style="margin-top:6rpx;">
+            <text wx:for="{{[1,2,3,4,5]}}" wx:key="index" style="font-size:44rpx;{{formData.rating>=item?'color:#f59e0b;text-shadow:0 2rpx 8rpx rgba(245,158,11,0.3);':'color:#e5e7eb;'}}" bindtap="setRating" data-rating="{{item}}">★</text>
+          </view>
+        </view>
+        <view style="flex:1;min-width:200rpx;">
+          <text class="form-lb">天气</text>
+          <view class="flex gap" style="margin-top:6rpx;flex-wrap:wrap;">
+            <view wx:for="{{weathers}}" wx:key="index" class="clay-tag {{formData.weather==item?'active':''}}" style="{{formData.weather==item?'background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;':''}}" bindtap="setWeather" data-w="{{item}}">{{item}}</view>
+          </view>
+        </view>
+      </view>
+      <!-- 备注 -->
+      <view style="margin-bottom:24rpx;">
+        <text class="form-lb">备注</text>
+        <view class="flex gap-sm" style="margin-bottom:10rpx;flex-wrap:wrap;">
+          <view wx:for="{{noteTags}}" wx:key="index" class="tag-btn {{selectedNoteTag==item?'tag-btn-active':''}}" bindtap="selectNoteTag" data-tag="{{item}}">{{item}}</view>
+        </view>
+        <input class="clay-input" placeholder="查岗情况、周边信息等" value="{{formData.note}}" bindinput="onFieldChange" data-field="note" />
+      </view>
+      <!-- 按钮 -->
+      <view style="display:flex;gap:16rpx;">
+        <button class="clay-btn outline" bindtap="hideStartForm" style="flex:1;font-size:28rpx;padding:16rpx 0;">取消</button>
+        <button class="clay-btn" style="flex:1;font-size:28rpx;padding:16rpx 0;background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;" bindtap="confirmStartStall">✅ 开始出摊</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 出摊记录详情弹窗 -->
+  <view wx:if="{{showRecordDetail}}" class="modal-overlay" catchtap="hideRecordDetail">
+    <view class="modal-card" catchtap="">
+      <text style="font-size:32rpx;font-weight:800;display:block;text-align:center;margin-bottom:24rpx;">📋 出摊详情</text>
+      <view style="margin:16rpx 0;display:flex;flex-direction:column;gap:18rpx;">
+        <view class="detail-row">
+          <text style="font-size:28rpx;color:#6b7280;">📍 位置</text>
+          <text style="font-size:30rpx;font-weight:600;color:#1a1a1a;">{{recordDetail.location || '未记录位置'}}</text>
+        </view>
+        <view class="detail-row">
+          <text style="font-size:28rpx;color:#6b7280;">📅 时间</text>
+          <text style="font-size:28rpx;font-weight:500;color:#1a1a1a;">
+            {{recordDetail.date}} {{recordDetail.startTime}} ~
+            <text wx:if="{{recordDetail.status=='active'}}">进行中</text>
+            <text wx:else>{{recordDetail.endTime || '未结束'}}</text>
+          </text>
+        </view>
+        <view class="detail-row" wx:if="{{recordDetail.rating}}">
+          <text style="font-size:28rpx;color:#6b7280;">⭐ 评分</text>
+          <text style="font-size:30rpx;color:#f59e0b;">{{starRating(recordDetail.rating)}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{recordDetail.weather}}">
+          <text style="font-size:28rpx;color:#6b7280;">🌤 天气</text>
+          <text style="font-size:28rpx;font-weight:500;color:#1a1a1a;">{{recordDetail.weather}}</text>
+        </view>
+        <view class="detail-row" wx:if="{{recordDetail.note}}">
+          <text style="font-size:28rpx;color:#6b7280;">📝 备注</text>
+          <text style="font-size:28rpx;font-weight:500;color:#1a1a1a;">{{recordDetail.note}}</text>
+        </view>
+      </view>
+      <view style="display:flex;gap:16rpx;margin-top:12rpx;">
+        <button class="clay-btn outline" bindtap="hideRecordDetail" style="flex:1;font-size:28rpx;padding:16rpx 0;">关闭</button>
+        <button wx:if="{{recordDetail.latitude}}" class="clay-btn" bindtap="openLocationMap" style="flex:1;font-size:28rpx;padding:16rpx 0;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;">🗺 查看地图</button>
+      </view>
+    </view>
+  </view>
+
   <!-- 出摊总结弹窗 -->
-  <view wx:if="{{showSummary}}" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;" catchtap="cancelEndStall">
-    <view style="background:#fff;border-radius:24rpx;padding:40rpx 36rpx;width:82%;max-width:600rpx;box-shadow:0 8rpx 40rpx rgba(0,0,0,0.15);" catchtap=""><!-- 阻止冒泡 -->
+  <view wx:if="{{showSummary}}" class="modal-overlay" catchtap="cancelEndStall">
+    <view class="summary-card" catchtap="">
       <text style="font-size:36rpx;font-weight:800;display:block;text-align:center;color:#1a1a1a;">📊 今日出摊总结</text>
       <view style="margin:36rpx 0;display:flex;flex-direction:column;gap:18rpx;">
         <view style="display:flex;justify-content:space-between;align-items:center;padding:14rpx 0;border-bottom:1rpx solid #f3f4f6;">
